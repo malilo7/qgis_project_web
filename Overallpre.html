@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coict Infrastructure Statistics</title>
+  <style>
+    @charset "utf-8";
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(
+        135deg,
+        #0c0c0c 0%,
+        #1a1a2e 15%,
+        #16213e 35%,
+        #0f3460 50%,
+        #533a7d 70%,
+        #8b5a8c 85%,
+        #a0616a 100%
+      );
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: white;
+    }
+    .bg-shapes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .shape {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      animation: float 6s ease-in-out infinite;
+      box-shadow: 0 8px 32px rgba(255, 255, 255, 0.1);
+    }
+    .shape:nth-child(1) {
+      width: 120px;
+      height: 80px;
+      border-radius: 15px;
+      top: 20%;
+      left: 10%;
+      animation-delay: 0s;
+      transform: rotate(15deg);
+    }
+    .shape:nth-child(2) {
+      width: 90px;
+      height: 140px;
+      border-radius: 12px;
+      top: 60%;
+      right: 15%;
+      animation-delay: 2s;
+      transform: rotate(-20deg);
+    }
+    .shape:nth-child(3) {
+      width: 100px;
+      height: 60px;
+      border-radius: 10px;
+      bottom: 20%;
+      left: 20%;
+      animation-delay: 4s;
+      transform: rotate(25deg);
+    }
+    .shape:nth-child(4) {
+      width: 80px;
+      height: 120px;
+      border-radius: 8px;
+      top: 10%;
+      right: 30%;
+      animation-delay: 1s;
+      transform: rotate(-10deg);
+    }
+    .shape:nth-child(5) {
+      width: 110px;
+      height: 70px;
+      border-radius: 14px;
+      bottom: 40%;
+      right: 20%;
+      animation-delay: 3s;
+      transform: rotate(30deg);
+    }
+    .shape:nth-child(6) {
+      width: 95px;
+      height: 95px;
+      border-radius: 20px;
+      top: 40%;
+      left: 5%;
+      animation-delay: 5s;
+      transform: rotate(-15deg);
+    }
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px) rotate(var(--start-rotation, 0deg));
+      }
+      50% {
+        transform: translateY(-20px) rotate(calc(var(--start-rotation, 0deg) + 180deg));
+      }
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.15);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    h1 {
+      font-size: 2.8rem;
+      color: white;
+      text-align: center;
+      margin-bottom: 40px;
+      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    h2 {
+      font-size: 1.5rem;
+      color: white;
+      margin-top: 30px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    canvas {
+      max-width: 600px;
+      margin: 20px auto;
+      display: block;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    .interpretation {
+      margin: 20px auto;
+      max-width: 600px;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      color: white;
+    }
+    .note {
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+      margin: 10px 0;
+    }
+    @media (max-width: 600px) {
+      canvas {
+        width: 100%;
+      }
+      h1, h2 {
+        font-size: 1.2em;
+      }
+      .interpretation {
+        padding: 10px;
+      }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+  <div class="container">
+    <h1>Coict Infrastructure Statistics</h1>
+
+    <h2>Manhole Statistics</h2>
+    <canvas id="coverChart" width="400" height="200"></canvas>
+    <p class="note">Cover Type: Update counts and categories (e.g., Concrete, Steel) using QGIS List Unique Values tool.</p>
+
+    <h2>CoictRoads Statistics</h2>
+    <canvas id="highwayChart" width="400" height="200"></canvas>
+    <p class="note">Highway: Update counts and categories (e.g., Primary, Secondary, Residential) using QGIS List Unique Values tool.</p>
+
+    <canvas id="smoothnessChart" width="400" height="200"></canvas>
+    <p class="note">Smoothness: Update counts and categories (e.g., Good, Intermediate, Bad) using QGIS List Unique Values tool.</p>
+
+    <canvas id="surfaceChart" width="400" height="200"></canvas>
+    <p class="note">Surface: Update counts and categories (e.g., Asphalt, Concrete, Gravel) using QGIS List Unique Values tool.</p>
+
+    <h2>Data Interpretation</h2>
+    <div class="interpretation glass">
+      <p>The Manhole layer, consisting of 15 manholes, shows uniform characteristics for Condition and Shape, with all manholes categorized as Condition 1 (e.g., Good) and Shape 2 (e.g., Circular). The Cover Type field indicates two types (e.g., Concrete and Steel), with a hypothetical distribution of 10 and 5, respectively, suggesting a majority of one type. Actual counts should be verified to confirm this distribution.</p>
+      <p>The CoictRoads layer, covering 27 road segments in the Coict Udism region (defined by a single boundary, CoICT), shows diversity in road characteristics. The Highway field includes three types (e.g., Primary, Secondary, Residential), with a hypothetical distribution of 12, 10, and 5 segments, indicating a mix of road classifications. Smoothness, with 15 non-null values out of 27, suggests three levels (e.g., Good, Intermediate, Bad) with hypothetical counts of 8, 5, and 2, highlighting potential maintenance needs. Surface type, with 18 non-null values, includes five categories (e.g., Asphalt, Concrete, Gravel, Dirt, Paved) with hypothetical counts of 7, 5, 3, 2, and 1, showing varied road surfaces. The presence of NULL values (12 for Smoothness, 9 for Surface) indicates incomplete data, which may require further data collection.</p>
+      <p>These charts provide a visual overview of the categorical attributes, aiding in the analysis of infrastructure distribution and condition. Update placeholder counts with actual data from QGIS for accurate insights.</p>
+    </div>
+
+    <script>
+      const coverCtx = document.getElementById('coverChart').getContext('2d');
+      new Chart(coverCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Cover Type 1', 'Cover Type 2'],
+          datasets: [{
+            label: 'Cover Type Counts',
+            data: [10, 5],
+            backgroundColor: ['#3498db', '#e74c3c'],
+            borderColor: ['#2980b9', '#c0392b'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Count', color: 'white' }, ticks: { color: 'white' } },
+            x: { title: { display: true, text: 'Cover Type', color: 'white' }, ticks: { color: 'white' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const highwayCtx = document.getElementById('highwayChart').getContext('2d');
+      new Chart(highwayCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Primary', 'Secondary', 'Residential'],
+          datasets: [{
+            label: 'Highway Type Counts',
+            data: [12, 10, 5],
+            backgroundColor: ['#3498db', '#e74c3c', '#2ecc71'],
+            borderColor: ['#2980b9', '#c0392b', '#27ae60'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Count', color: 'white' }, ticks: { color: 'white' } },
+            x: { title: { display: true, text: 'Highway Type', color: 'white' }, ticks: { color: 'white' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const smoothnessCtx = document.getElementById('smoothnessChart').getContext('2d');
+      new Chart(smoothnessCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Good', 'Intermediate', 'Bad'],
+          datasets: [{
+            label: 'Smoothness Counts',
+            data: [8, 5, 2],
+            backgroundColor: ['#3498db', '#e74c3c', '#2ecc71'],
+            borderColor: ['#2980b9', '#c0392b', '#27ae60'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Count', color: 'white' }, ticks: { color: 'white' } },
+            x: { title: { display: true, text: 'Smoothness', color: 'white' }, ticks: { color: 'white' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const surfaceCtx = document.getElementById('surfaceChart').getContext('2d');
+      new Chart(surfaceCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Asphalt', 'Concrete', 'Gravel', 'Dirt', 'Paved'],
+          datasets: [{
+            label: 'Surface Counts',
+            data: [7, 5, 3, 2, 1],
+            backgroundColor: ['#3498db', '#e74c3c', '#2ecc71', '#f1c40f', '#9b59b6'],
+            borderColor: ['#2980b9', '#c0392b', '#27ae60', '#e67e22', '#8e44ad'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Count', color: 'white' }, ticks: { color: 'white' } },
+            x: { title: { display: true, text: 'Surface', color: 'white' }, ticks: { color: 'white' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    </script>
+  </div>
+</body>
+</html>

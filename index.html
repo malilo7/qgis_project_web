@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GIS Project - Modern Glass Design Experience</title>
+  
+  <link rel="stylesheet" href="templatemo-glossy-touch.css" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <style>
+    .page {
+      display: none;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    .page.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    nav a {
+      cursor: pointer;
+    }
+    .map-section {
+      max-width: 100%;
+      overflow: hidden;
+      box-sizing: border-box;
+      padding-bottom: 2rem; /* Space for filters */
+      display: flex;
+      flex-direction: column;
+      gap: 1rem; /* Space between map and filters */
+    }
+    .map-container {
+      max-width: 100%;
+      height: 500px;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto; /* Fixed height, no grow/shrink */
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      z-index: 1;
+    }
+    .map-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      max-width: 100%;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 2;
+      width: 90%; /* Adjustable width */
+      margin: 0 auto; /* Center the filters */
+    }
+    .map-filters h2 {
+      width: 100%;
+      margin: 0 0 0.5rem 0;
+      font-size: 1.25rem;
+      color: #fff;
+    }
+    .map-filters label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .map-filters input[type="checkbox"] {
+      accent-color: #ff9500;
+      width: 1.2rem;
+      height: 1.2rem;
+    }
+    .error-message {
+      color: #ff4d4d;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+    .error-message.active {
+      display: block;
+    }
+    header, footer, .container, .content-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+    footer {
+      margin-top: 2rem; /* Space from filters */
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header>
+    <div class="container">
+      <nav class="glass" role="navigation" aria-label="Primary Navigation">
+        <div class="logo" onclick="showPage('home')" role="button" tabindex="0" aria-label="Go to Home Page" onkeypress="if(event.key==='Enter')showPage('home')">
+          <div class="logo-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="white" xmlns="http://www.w3.org/2000/svg" width="48" height="48" aria-hidden="true" focusable="false">
+              <circle cx="16" cy="16" r="5" opacity="0.9"/>
+              <circle cx="32" cy="16" r="4" opacity="0.8"/>
+              <circle cx="16" cy="32" r="4" opacity="0.7"/>
+              <circle cx="32" cy="32" r="5" opacity="0.85"/>
+              <circle cx="24" cy="8" r="2" opacity="1"/>
+              <circle cx="8" cy="24" r="2" opacity="0.9"/>
+              <circle cx="40" cy="24" r="2" opacity="0.9"/>
+              <circle cx="24" cy="40" r="2" opacity="1"/>
+              <circle cx="8" cy="8" r="1" opacity="0.6"/>
+              <circle cx="40" cy="8" r="1" opacity="0.6"/>
+              <circle cx="8" cy="40" r="1" opacity="0.6"/>
+              <circle cx="40" cy="40" r="1" opacity="0.6"/>
+            </svg>
+          </div>
+          <span>GIS Project</span>
+        </div>
+        <div class="nav-links">
+          <a href="#" onclick="showPage('home'); return false;" class="active" role="link" aria-current="page" tabindex="0">Home</a>
+          <a href="#" onclick="showPage('about'); return false;" role="link" tabindex="0">About</a>
+           <a href="map.html" role="link" tabindex="0">Map</a>
+          <a href="#" onclick="showPage('contact'); return false;" role="link" tabindex="0">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home Page -->
+    <section id="home" class="page active" role="region" aria-label="Home Page">
+      <div class="container">
+        <div class="content-wrapper">
+          <section class="hero glass">
+            <div class="hero-image" aria-hidden="true">
+              <img src="images/templatemo-futuristic-girl.jpg" alt="GIS Modern Interface" />
+            </div>
+         <div class="hero-content">
+  <h1>Welcome to Our GIS Project</h1>
+  <p>Explore the interactive maps and geospatial data that bring real-world locations to your fingertips with elegant glass morphism design.</p>
+  <a href="map.html" class="cta-button">Explore Map</a>
+</div>
+          </section>
+
+   <section class="features" aria-label="Infrastructure Statistics">
+  <a href="manhole.html" style="text-decoration: none; color: inherit;">
+    <article class="feature-card glass" tabindex="0" role="link">
+      <div class="feature-icon" aria-hidden="true">🔍</div>
+      <h3>Manhole Statistics</h3>
+      <p>Explore statistics for 15 manholes, including uniform condition and shape, with a distribution of cover types (e.g., Concrete, Steel).</p>
+    </article>
+  </a>
+
+  <a href="CoictRoads.html" style="text-decoration: none; color: inherit;">
+    <article class="feature-card glass" tabindex="0" role="link">
+      <div class="feature-icon" aria-hidden="true">🗺️</div>
+      <h3>CoictRoads Statistics</h3>
+      <p>Visualize data for 27 road segments in Coict Udism, covering highway types, smoothness levels, and surface materials.</p>
+    </article>
+  </a>
+
+  <a href="Overallpre.html" style="text-decoration: none; color: inherit;">
+    <article class="feature-card glass" tabindex="0" role="link">
+      <div class="feature-icon" aria-hidden="true">📱</div>
+      <h3>Overall Infrastructure Statistics</h3>
+      <p>View a combined graphical summary of manhole and road statistics, highlighting key distributions and trends.</p>
+    </article>
+  </a>
+</section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Map Page -->
+    <section id="map" class="page" role="region" aria-label="Map Page">
+      <div class="container">
+        <div class="content-wrapper">
+          <section class="map-section glass">
+            <h1>Interactive GIS Map</h1>
+            <p>Filter and explore geographic features and their attributes dynamically.</p>
+
+            <div class="map-container">
+              <div id="map" aria-label="Interactive GIS Map"></div>
+            </div>
+
+            <div class="map-filters">
+              <h2>Map Layers</h2>
+              <form id="filterForm">
+                <label><input type="checkbox" name="layers" value="roads" checked> Roads</label>
+                <label><input type="checkbox" name="layers" value="buildings" checked> Buildings</label>
+                <label><input type="checkbox" name="layers" value="pointsOfInterest" checked> Points of Interest</label>
+                <label><input type="checkbox" name="layers" value="infrastructure" checked> Infrastructure</label>
+              </form>
+              <div id="error-message" class="error-message"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Page -->
+    <section id="contact" class="page" role="region" aria-label="Contact Page">
+      <div class="container">
+        <div class="content-wrapper">
+          <section class="contact-grid">
+            <div class="contact-form glass" aria-label="Contact Form">
+              <h2>Get In Touch</h2>
+              <form>
+                <div class="form-group">
+                  <label for="name">Full Name</label>
+                  <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+                </div>
+                <div class="form-group">
+                  <label for="email">Email Address</label>
+                  <input type="email" id="email" name="email" placeholder="Enter your email" required />
+                </div>
+                <div class="form-group">
+                  <label for="subject">Subject</label>
+                  <input type="text" id="subject" name="subject" placeholder="What's this about?" />
+                </div>
+                <div class="form-group">
+                  <label for="message">Message</label>
+                  <textarea id="message" name="message" placeholder="Tell us about your project..." required></textarea>
+                </div>
+                <button type="submit" class="cta-button">Send Message</button>
+              </form>
+            </div>
+
+            <div class="contact-info glass" aria-label="Contact Information">
+              <h2>Contact Information</h2>
+              <div class="contact-item">
+                <div class="contact-item-icon" aria-hidden="true">📧</div>
+                <div class="contact-item-text">
+                  <h4>Email</h4>
+                  <p>gis-project@example.com</p>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-item-icon" aria-hidden="true">📞</div>
+                <div class="contact-item-text">
+                  <h4>Phone</h4>
+                  <p>+255 743 157 929</p>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-item-icon" aria-hidden="true">📍</div>
+                <div class="contact-item-text">
+                  <h4>Address</h4>
+                  <p>Dar es Salaam, Tanzania</p>
+                </div>
+              </div>
+
+              <div class="contact-item">
+                <div class="contact-item-icon" aria-hidden="true">🕒</div>
+                <div class="contact-item-text">
+                  <h4>Business Hours</h4>
+                  <p>Mon-Fri: 9AM-6PM<br />Sat-Sun: Closed</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="footer" class="glass" role="contentinfo">
+    <div class="container">
+      <div class="footer-content">
+        <nav class="footer-links" aria-label="Footer Navigation">
+          <a href="#" onclick="showPage('about'); return false;">About Us</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">XML Sitemap</a>
+          <a href="#" onclick="showPage('contact'); return false;">Contact</a>
+        </nav>
+        <div class="copyright" aria-label="Copyright">
+          &copy; 2025 GIS Project. All rights reserved. Powered by modern web tech.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- JavaScript for page switching and Leaflet map -->
+  <script>
+    // Leaflet map variable
+    let map;
+    let linesLayer, buildingsLayer, poiLayer, infrastructureLayer;
+
+    // Page switching logic
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+      const page = document.getElementById(pageId);
+      if (page) page.classList.add('active');
+
+      document.querySelectorAll('.nav-links a').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('onclick').includes(pageId)) {
+          link.classList.add('active');
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      window.scrollTo(0, 0);
+
+      // Initialize or refresh map when map page is shown
+      if (pageId === 'map') {
+        if (!map) {
+          initMap();
+        } else {
+          setTimeout(() => map.invalidateSize(), 100);
+        }
+      }
+    }
+
+    // Initialize Leaflet map
+    function initMap() {
+      map = L.map('map', {
+        zoomControl: true,
+        scrollWheelZoom: true
+      }).setView([-6.772, 39.24], 15); // Centered on your footpaths
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      // Load GeoJSON layers
+      fetch('lines.geojson')
+        .then(res => {
+          if (!res.ok) throw new Error(`Failed to load lines.geojson (status: ${res.status})`);
+          return res.json();
+        })
+        .then(data => {
+          linesLayer = L.geoJSON(data, {
+            style: { color: 'orange', weight: 3 },
+            onEachFeature: (feature, layer) => {
+              if (feature.properties && feature.properties.type) {
+                layer.bindPopup(`Type: ${feature.properties.type}<br>Surface: ${feature.properties.surface || 'N/A'}<br>Direction: ${feature.properties.direction || 'N/A'}`);
+              }
+            }
+          });
+          if (document.getElementById('filterForm').elements['layers'].namedItem('roads').checked) {
+            linesLayer.addTo(map);
+          }
+        })
+        .catch(err => {
+          console.error('Error loading lines.geojson:', err);
+          document.getElementById('error-message').textContent = `Error loading roads layer: ${err.message}. Check file path or format.`;
+          document.getElementById('error-message').classList.add('active');
+        });
+
+      // Placeholder for other layers
+      fetch('buildings.geojson')
+        .then(res => {
+          if (!res.ok) return;
+          return res.json();
+        })
+        .then(data => {
+          buildingsLayer = L.geoJSON(data, {
+            style: { color: 'blue', weight: 2 },
+          });
+          if (document.getElementById('filterForm').elements['layers'].namedItem('buildings').checked) {
+            buildingsLayer.addTo(map);
+          }
+        })
+        .catch(err => {
+          console.log('Buildings layer not loaded:', err);
+          document.getElementById('error-message').textContent = `Error loading buildings layer: ${err.message}.`;
+          document.getElementById('error-message').classList.add('active');
+        });
+
+      fetch('pointsOfInterest.geojson')
+        .then(res => {
+          if (!res.ok) return;
+          return res.json();
+        })
+        .then(data => {
+          poiLayer = L.geoJSON(data, {
+            pointToLayer: (feature, latlng) => L.circleMarker(latlng, { radius: 5, color: 'red' }),
+          });
+          if (document.getElementById('filterForm').elements['layers'].namedItem('pointsOfInterest').checked) {
+            poiLayer.addTo(map);
+          }
+        })
+        .catch(err => {
+          console.log('Points of Interest layer not loaded:', err);
+          document.getElementById('error-message').textContent = `Error loading points of interest layer: ${err.message}.`;
+          document.getElementById('error-message').classList.add('active');
+        });
+
+      fetch('infrastructure.geojson')
+        .then(res => {
+          if (!res.ok) return;
+          return res.json();
+        })
+        .then(data => {
+          infrastructureLayer = L.geoJSON(data, {
+            style: { color: 'green', weight: 2 },
+          });
+          if (document.getElementById('filterForm').elements['layers'].namedItem('infrastructure').checked) {
+            infrastructureLayer.addTo(map);
+          }
+        })
+        .catch(err => {
+          console.log('Infrastructure layer not loaded:', err);
+          document.getElementById('error-message').textContent = `Error loading infrastructure layer: ${err.message}.`;
+          document.getElementById('error-message').classList.add('active');
+        });
+
+      // Ensure map fits container after initialization
+      setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    // Handle filter changes
+    document.getElementById('filterForm').addEventListener('change', (e) => {
+      if (!map) return;
+      const form = e.target.form;
+      if (linesLayer) {
+        form.elements['layers'].namedItem('roads').checked
+          ? map.addLayer(linesLayer)
+          : map.removeLayer(linesLayer);
+      }
+      if (buildingsLayer) {
+        form.elements['layers'].namedItem('buildings').checked
+          ? map.addLayer(buildingsLayer)
+          : map.removeLayer(buildingsLayer);
+      }
+      if (poiLayer) {
+        form.elements['layers'].namedItem('pointsOfInterest').checked
+          ? map.addLayer(poiLayer)
+          : map.removeLayer(poiLayer);
+      }
+      if (infrastructureLayer) {
+        form.elements['layers'].namedItem('infrastructure').checked
+          ? map.addLayer(infrastructureLayer)
+          : map.removeLayer(infrastructureLayer);
+      }
+    });
+
+    // Ensure map resizes on window resize
+    window.addEventListener('resize', () => {
+      if (map && document.getElementById('map').parentElement.parentElement.classList.contains('active')) {
+        map.invalidateSize();
+      }
+    });
+  </script>
+</body>
+</html>
